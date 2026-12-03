@@ -1,0 +1,15 @@
+{
+  "name": "The Bleeding Ear: DM Ledger",
+  "version": "1.0.0",
+  "manifest_version": 1,
+  "description": "A DM ledger that links character cards to tokens and pushes HP, AC and conditions to them.",
+  "author": "The Bleeding Ear",
+  "icon": "/icon.svg",
+  "action": {
+    "title": "DM Ledger",
+    "icon": "/icon.svg",
+    "popover": "/index.html",
+    "width": 560,
+    "height": 820
+  }
+}

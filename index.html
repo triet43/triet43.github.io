@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Bleeding Ear: DM Ledger</title>
+<style>
+:root{--bg:#f6f3ee;--card:#fff;--ink:#2a2420;--mute:#7a6f66;--line:#ddd5ca;--acc:#8b1e2d;--accink:#fff;--pc:#2f6f4f;--foe:#8b1e2d;--ok:#2f6f4f;--warn:#c98a1b;--bad:#b3261e;--act:#fff4d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1917;--card:#292423;--ink:#efe8df;--mute:#a39889;--line:#3d3532;--acc:#d4495a;--accink:#1c1917;--pc:#5fb98a;--foe:#e0707d;--ok:#5fb98a;--warn:#e0a93b;--bad:#ef6b61;--act:#3a3220}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font:700 22px Georgia,serif;margin:0 0 12px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px}
+.round{font:700 18px Georgia,serif;margin-right:auto}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 12px}
+button.p{background:var(--acc);color:var(--accink);border-color:var(--acc);font-weight:600}
+button:hover{filter:brightness(.95)}
+form{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+form .n{grid-column:span 3}form .s{grid-column:span 2}form .b{grid-column:span 6}
+label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);margin-bottom:2px}
+input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.c{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--pc);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.c.foe{border-left-color:var(--foe)}
+.c.act{background:var(--act);outline:2px solid var(--warn)}
+.c.dead{opacity:.55}
+.top{display:flex;gap:10px;align-items:center}
+.ini{width:54px;text-align:center;font-weight:700}
+.nm{font:700 17px Georgia,serif;flex:1;min-width:0;overflow-wrap:anywhere}
+.ac{color:var(--mute);white-space:nowrap}
+.hp{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.hp i{display:block;height:100%;background:var(--ok)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row input{width:72px}
+.hpt{font-weight:600;margin-right:auto}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;color:var(--mute)}
+.chip.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
+.x{color:var(--bad)}
+.empty{text-align:center;color:var(--mute);padding:28px}
+.wrap{overflow-x:auto}
+:root{--psy:#6b3fa0;--som:#1f7a7a;--cou:#a8760b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--psy:#b793e6;--som:#5cc4c4;--cou:#e0b04a}}
+.san{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.im{display:flex;align-items:center;gap:4px;margin:0;text-transform:none;font-size:12px;letter-spacing:0}
+.im input{width:56px}
+.boxes{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sb{width:28px;height:28px;padding:0;border-radius:6px;border:2px solid;background:transparent;font-weight:700;color:var(--accink)}
+.sb.psy{border-color:var(--psy)}.sb.psy.on{background:var(--psy)}
+.sb.som{border-color:var(--som)}.sb.som.on{background:var(--som)}
+.legend{font-size:12px;color:var(--mute)}
+.legend span{display:inline-block;width:10px;height:10px;border-radius:3px;margin:0 4px 0 8px}
+.legend .psy{background:var(--psy);margin-left:0}.legend .som{background:var(--som)}
+.sec h3{margin:12px 0 2px;font:700 13px Georgia,serif}
+.soon{color:var(--mute);font-size:12px;font-style:italic}
+.chip.on.pm{background:var(--psy);border-color:var(--psy)}
+.chip.on.sm{background:var(--som);border-color:var(--som)}
+.chip.on.cm{background:var(--cou);border-color:var(--cou)}
+.tip{position:relative}
+.tip::after{content:attr(data-tip);position:absolute;left:0;bottom:calc(100% + 6px);width:max-content;max-width:min(280px,70vw);background:var(--ink);color:var(--bg);padding:6px 10px;border-radius:8px;font-size:12px;line-height:1.35;text-align:left;white-space:normal;z-index:30;opacity:0;pointer-events:none;transition:opacity .12s}
+.tip:hover::after,.tip:focus-visible::after{opacity:1}
+.tip.r::after{left:auto;right:0}
+.exh{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.eb{width:28px;height:28px;padding:0;border-radius:6px;border:2px solid var(--warn);background:transparent;font-weight:700;color:#1c1917}
+.eb.on{background:var(--warn)}
+.exres{font-size:13px;font-weight:600}
+.exres.dead{color:var(--bad)}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pg[hidden]{display:none}.pg input{margin-top:4px}
+.top{flex-wrap:wrap}.nm{min-width:110px}
+.ws{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.ws input{width:90px}.ws input[type=number]{width:60px}
+.ds{margin-top:8px;border-top:1px dashed var(--line)}
+.dh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;border:0;background:none;padding:6px 0;font-weight:600}
+.car{display:inline-block;width:12px;transition:transform .12s}.car.o{transform:rotate(90deg)}
+.red{color:var(--bad);font-weight:600}
+.db{padding-bottom:6px}
+.db .exh,.db .san{margin-top:0;padding-top:0;border-top:0}
+.sb.sl{border-color:var(--acc)}.sb.sl.on{background:var(--acc)}
+.slr{display:flex;align-items:center;gap:8px}.slv{width:30px;font-size:12px;color:var(--mute)}.slr .boxes{margin:4px 0}
+.nine{display:grid;grid-template-columns:repeat(9,1fr);gap:4px}.nine input{margin-top:0;padding:4px 2px;text-align:center}
+#hsl{grid-column:span 2}
+.ar input[type=text]{width:140px}.ar input[type=number]{width:80px}
+.dh{flex-wrap:wrap}.tg{font-weight:600}.tP{color:var(--psy)}.tS{color:var(--som)}.tC{color:var(--cou)}
+.chk{display:flex;align-items:center;gap:6px;grid-column:span 2;text-transform:none;font-size:13px;letter-spacing:0;color:var(--ink);margin:0}.chk input{width:auto}
+#mcx{grid-column:span 2}
+.mrow{display:grid;grid-template-columns:1fr 1fr 64px;gap:4px;margin-bottom:6px}.mrow input,.mrow select{margin-top:0}.mcl{text-align:center}
+form[hidden]{display:none}.im input[type=checkbox]{width:auto}.ar input.mx{width:64px}
+.stats{margin-top:8px}
+.dh{display:block;white-space:normal;line-height:1.4}.dh .car{margin-right:6px}.dh .ac{white-space:normal}
+.cc{border:0;background:none;padding:0 4px;font-weight:700}
+.sum{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;margin-top:6px;font-size:15px}
+.si{white-space:nowrap}
+.drop{height:1.15em;vertical-align:-.2em;margin-left:3px}
+.hib{border:0;background:none;padding:0;font-size:15px;min-width:26px;height:26px;line-height:1}
+.hib.empty{color:var(--mute)}
+.sumc{margin-top:4px;min-height:1.3em;font-size:13px}
+.top{flex-wrap:nowrap;align-items:stretch;gap:8px}
+.top .cc{align-self:center}.top .x{align-self:flex-start}
+.ini{font-size:18px;height:auto;width:60px;padding:6px 2px 6px 8px;text-align:left}
+.hd{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.l1{display:flex;align-items:baseline;gap:10px}
+.hd .nm{flex:1;min-width:0}
+.l2{display:flex;flex-wrap:wrap;gap:0 10px;font-size:13px}
+:root{--dbg:#f3b9b4}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--dbg:#6b2323}}
+.c.d3,.c.act.d3{background:var(--dbg)}
+.sb.dss{border-color:var(--ok)}.sb.dss.on{background:var(--ok)}
+.sb.dsf{border-color:var(--bad)}.sb.dsf.on{background:var(--bad)}
+.slv.w{width:70px}
+#pop{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);width:min(92vw,360px);z-index:100}
+.toast{position:relative;background:var(--card);border:2px solid var(--warn);border-radius:12px;padding:12px 36px 12px 14px;margin-bottom:8px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.tc{position:absolute;top:6px;right:8px;border:0;background:none;font-size:16px}
+.tline{flex-basis:100%;display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px}
+.ar .tline input[type=number]{width:52px}
+.tt{font-weight:700;font-variant-numeric:tabular-nums}.tt.pz{color:var(--mute)}
+.tmr{margin-left:auto}.tmr.pz{opacity:.45}
+.bar{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:8px 10px}
+.bar button{padding:4px 8px;font-size:13px;white-space:nowrap}
+.bar .round{font-size:16px;white-space:nowrap}
+.tok{width:46px;height:46px;border-radius:8px;object-fit:cover;align-self:center;background:var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>🧙🏻‍♂️ The Bleeding Ear: DM Ledger</h1>
+<div class="bar">
+  <span class="round">Round <span id="rd">1</span></span>
+  <button id="prev">◀ Prev</button>
+  <button id="next" class="p">Next turn ▶</button>
+  <button id="tpb">⏸️ Timers</button><button id="expb">Export</button><button id="impb">Import</button><input type="file" id="impf" accept=".json,application/json" hidden><button id="tform">Hide builder</button><button id="newr">Clear all</button>
+</div>
+<form id="add">
+  <div class="n"><label for="fn">Name</label><input id="fn" required placeholder="Goblin"></div>
+  <div><label for="fi">Initiative</label><input id="fi" type="number" required value="10"></div>
+  <div><label for="fh">Max HP</label><input id="fh" type="number" min="1" required value="10"></div>
+  <div><label for="fa">AC</label><input id="fa" type="number" value="12"></div>
+  <div class="s"><label for="fs">Side</label><select id="fs"><option value="pc">Party</option><option value="foe" selected>Enemy</option></select></div>
+  <div class="s"><label for="fq">Count</label><input id="fq" type="number" min="1" max="20" value="1"></div>
+  <div class="s"><label for="fl" id="fll">Level / CR</label><input id="fl" value="1"></div>
+  <div id="pcx" class="b pg" hidden><label class="chk"><input type="checkbox" id="fmc"> Multiclass</label><div><label for="fc">Class</label><select id="fc"></select><input id="fch" placeholder="Class name" hidden></div><div><label for="fu">Subclass</label><select id="fu"></select><input id="fuh" placeholder="Subclass name" hidden></div><div id="mcx" hidden><div id="mrows"></div><div class="row"><button type="button" id="madd">+ Class</button><button type="button" id="mdel">-</button></div></div><div id="hsl" hidden><label>Spell slots per level (1st to 9th)</label><div class="nine" id="nine"></div></div></div>
+  <button class="p b" type="submit">Add to combat</button>
+</form>
+<div id="list"></div>
+</main>
+<div id="pop" aria-live="polite"></div>
+<script src="obr-sdk.js"></script>
+<script>
+var CONDS=["Blinded","Charmed","Deafened","Frightened","Grappled","Incapacitated","Invisible","Paralyzed","Petrified","Poisoned","Prone","Restrained","Stunned","Unconscious","Concentrating","Raging","Wildshape"];
+var CTIP={
+"Blinded":"You can’t see and automatically fail any ability check that requires sight. Attack rolls against you have Advantage, and your attack rolls have Disadvantage.",
+"Charmed":"You can’t attack the charmer or target the charmer with damaging abilities or magical effects. The charmer has Advantage on any ability check to interact with you socially.",
+"Deafened":"You can’t hear and automatically fail any ability check that requires hearing.",
+"Frightened":"You have Disadvantage on ability checks and attack rolls while the source of fear is within line of sight. You can’t willingly move closer to the source of fear.",
+"Grappled":"Your Speed is 0 and can’t increase. You have Disadvantage on attack rolls against any target other than the grappler. The grappler can drag or carry you when it moves, but every foot of movement costs it 1 extra foot unless you are Tiny or two or more sizes smaller than it.",
+"Incapacitated":"You can’t take any action, Bonus Action, or Reaction. Your Concentration is broken. You can’t speak. If you’re Incapacitated when you roll Initiative, you have Disadvantage on the roll.",
+"Invisible":"If you’re Invisible when you roll Initiative, you have Advantage on the roll. You aren’t affected by any effect that requires its target to be seen unless the effect’s creator can somehow see you. Any equipment you are wearing or carrying is also concealed. Attack rolls against you have Disadvantage, and your attack rolls have Advantage. If a creature can somehow see you, you don’t gain this benefit against that creature.",
+"Paralyzed":"You have the Incapacitated condition. Your Speed is 0 and can’t increase. You automatically fail Strength and Dexterity saving throws. Attack rolls against you have Advantage. Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you.",
+"Petrified":"You are transformed, along with any nonmagical objects you are wearing and carrying, into a solid inanimate substance (usually stone). Your weight increases by a factor of ten, and you cease aging. You have the Incapacitated condition. Your Speed is 0 and can’t increase. Attack rolls against you have Advantage. You automatically fail Strength and Dexterity saving throws. You have Resistance to all damage. You have Immunity to the Poisoned condition.",
+"Poisoned":"You have Disadvantage on attack rolls and ability checks.",
+"Prone":"Your only movement options are to crawl or to spend an amount of movement equal to half your Speed (round down) to right yourself and thereby end the condition. If your Speed is 0, you can’t right yourself. You have Disadvantage on attack rolls. An attack roll against you has Advantage if the attacker is within 5 feet of you. Otherwise, that attack roll has Disadvantage.",
+"Restrained":"Your Speed is 0 and can’t increase. Attack rolls against you have Advantage, and your attack rolls have Disadvantage. You have Disadvantage on Dexterity saving throws.",
+"Stunned":"You have the Incapacitated condition. You automatically fail Strength and Dexterity saving throws. Attack rolls against you have Advantage.",
+"Unconscious":"You have the Incapacitated and Prone conditions, and you drop whatever you’re holding. When this condition ends, you remain Prone. Your Speed is 0 and can’t increase. Attack rolls against you have Advantage. You automatically fail Strength and Dexterity saving throws. Any attack roll that hits you is a Critical Hit if the attacker is within 5 feet of you. You’re unaware of your surroundings.",
+"Concentrating":"If you take damage, you must succeed on a Constitution saving throw to maintain Concentration. The DC equals 10 or half the damage taken (round down), whichever number is higher, up to a maximum DC of 30. You lose Concentration the moment you start casting a spell that requires Concentration or activate another effect that requires Concentration, if you have the Incapacitated condition, or you die.",
+"Raging":"You have Resistance to Bludgeoning, Piercing, and Slashing damage. You have Advantage on Strength checks and Strength saving throws. You can’t maintain Concentration, and you can’t cast spells. You gain a bonus to any attack using Strength that deals damage.",
+"Wildshape":"Gain a number of Temporary Hit Points equal to your Druid level. Your stats are replaced by the Beast’s stat block except creature type, Hit Points, Hit Dice, Intelligence, Wisdom, and Charisma scores, class features, languages, and feats. You retain skill and saving throw proficiencies and gain the proficiencies of the creature. If a beast’s skill or saving throw modifier is higher than yours, use the beast’s."
+};
+var PSY=[
+["Adolescence","Nothing is going right and it angers you. You are incredibly angry at everyone and everything."],
+["Amnesic","You have no memory of events that have taken place since you were last in a place of safety. It seems to you that one moment you were eating breakfast, and the next you are in the present."],
+["Anguished","The pain of knowledge accosts your mind. You cry at the slightest provocation."],
+["Compelled","You feel compelled to repeat a specific activity over and over, such as washing hands, touching things, praying, or counting coins."],
+["Confabulating","You find it impossible to tell the truth. You must bend the truth, exaggerate, or outright lie."],
+["Deluded","You are overwhelmed with a feeling of grandeur. Your new knowledge has given you a leg up on the world. You believe you are a god."],
+["Irrational","Priorities twist and fade. You perform actions that are not rational or useful to the situation at hand."],
+["Manic/Phobic","Everything seems to bother you or amp you up. You gain a new mania/phobia."],
+["Paranoid","Everyone is out to get you. No one can be trusted. You are being spied on, or betrayed. What you are seeing is a trick. You suffer severe paranoia."],
+["Transfigured","The shock of your new knowledge has changed your very basic mental nature. You now feel you are a completely different person. Choose a different gender, species, class and subclass. You now believe you are that person even though you have none of those skills."]
+];
+var SOM=[
+["Amnesic","The shock causes you to forget yourself. You forget one class or species ability and cannot use it."],
+["Anguished","Your brain hurts from trying to comprehend what you’ve seen. Take 1d4 x your character’s level Psychic Damage and reduce your hit point maximum by the same amount. This cannot be reduced in any way."],
+["Cowardly","Afraid of injury, you grapple and hide behind the nearest ally. You must use your movement to get behind the nearest ally. Once done, you will have partial cover, and your ally will be considered grappled and restrained."],
+["Despairing","You have a realization that success is out of reach and it causes you to second-guess your actions. You make Charisma-based attacks or ability checks with disadvantage."],
+["Drained","You are physically drained from the experience. You make Strength-based attacks and ability checks with disadvantage."],
+["Exhausted","You are mentally weary from the constant overstimulation of forbidden knowledge. You gain 1 level of Exhaustion. You can never go above 5 levels of Exhaustion via this mechanism."],
+["Faint","The shock overwhelms you and you faint. You have the Unconscious condition."],
+["Fearful","You are struck by an immense fear. You have the Frightened condition."],
+["Haunted","You awake constantly from vivid and horrifying nightmares. You are unable to complete a Long Rest."],
+["Histrionic","You are struck with uncontrollable laughing, crying, screaming, etc. You have the Incapacitated condition."],
+["Mute","You are left at a loss for words. Your speech is nothing but babbles and mumbling. You are unable to communicate with any verbal or sign language, and spells with verbal components cannot be cast."],
+["Paranoid","You have a newfound lack of trust for those around you. No ally can provide the Help Action or Buff you."],
+["Perseverating","You return again and again to the memories and need to focus to think about other things. You cannot take bonus actions."],
+["Psychosomatic","Severe shock has caused you to lose control of yourself. You suffer psychosomatic loss of body function. Roll 1d4 to determine the function: blindness (25%), deafness (25%), or loss of use of a limb (arm 25% or leg 25%)."],
+["Schizophrenic","You hear voices in your head. Listening to them all makes it hard to focus. You are unable to concentrate on spells and make Intelligence-based skill checks with disadvantage."],
+["Selfish","Your desire for self-preservation overrides allegiances. You cannot provide the Help Action or Buff any ally."],
+["Shaken","What you realize or see shakes you to the core, leaving you with newfound tremors in your hands. You make Dexterity-based attacks and ability checks with disadvantage."],
+["Stressed","The stresses of your situation overwhelm you. You have disadvantage on all Wisdom-based Ability checks."],
+["Violent","A red mist of rage descends on you and you explode in a spree of uncontrolled violence and destruction directed at your surroundings, allies, and foes. You immediately attack the nearest object or person. Roll a Sanity saving throw when meeting any new person. On a failure, you fly into another bout of rage pointed towards the new person."],
+["Wired","The euphoria of your new knowledge or situation causes your mind to race. You are unable to complete Short Rests."]
+];
+var COU=[
+["Astute","You receive advantage on one Investigation skill check of your choice prior to your next short or long rest."],
+["Bravado","You receive advantage on one Intimidation skill check of your choice prior to your next short or long rest."],
+["Brave","You receive advantage on one Sanity saving throw of your choice prior to your next short or long rest."],
+["Compelling","You receive advantage on one Persuasion skill check of your choice prior to your next short or long rest."],
+["Courageous","You may choose your place in initiative order at the start of your current or next combat encounter."],
+["Focused","You have advantage on ranged attacks until the end of your current or next combat encounter."],
+["Inspiring","Entire party receives +1 Sanity."],
+["Perceptive","You receive advantage on one Perception or Insight skill check of your choice prior to your next short or long rest."],
+["Powerful","Your next successful melee attack is a critical hit."],
+["Rejuvenated","You may spend a number of hit dice of your choosing immediately for healing, due to an adrenaline surge. You regain hit points as normal, but you expend only half the number of Hit Dice chosen (rounded down)."],
+["Stalwart","+5 bonus to AC until the end of your current or next combat encounter."],
+["Vigorous","Your speed doubles until the end of your next short or long rest."]
+];
+var EXH=["D20 Test: Normal; Speed: Normal","D20 Test: -2; Speed: -5 ft","D20 Test: -4; Speed: -10 ft","D20 Test: -6; Speed: -15 ft","D20 Test: -8; Speed: -20 ft","D20 Test: -10; Speed: -25 ft","Dead"];
+function exhHtml(c){
+  var n=c.exh.filter(Boolean).length;
+  var boxes=c.exh.map(function(on,i){return '<button class="eb'+(on?" on":"")+'" data-a="ebox" data-i="'+i+'" aria-pressed="'+on+'" aria-label="Exhaustion level '+(i+1)+'">'+(on?"✓":"")+'</button>'}).join("");
+  return '<div class="exh"><div class="boxes">'+boxes+'</div><div class="exres'+(n===6?" dead":"")+'">'+EXH[n]+'</div></div>';
+}
+function fixSan(c){c.int=Math.round(+c.int||0);if(!Array.isArray(c.mad))c.mad=[];if(!Array.isArray(c.ammo))c.ammo=[{n:"",q:0}];if(!Array.isArray(c.oth))c.oth=[{n:"",q:0,ch:false,mx:0}];if(!Array.isArray(c.dsS)||c.dsS.length!==3)c.dsS=[false,false,false];if(!Array.isArray(c.dsF)||c.dsF.length!==3)c.dsF=[false,false,false];if(!Array.isArray(c.exh)||c.exh.length!==6)c.exh=[false,false,false,false,false,false];var n=Math.max(1,5+c.int);var a=Array.isArray(c.sanity)?c.sanity:[];while(a.length<n)a.push(true);a.length=n;c.sanity=a}
+function sect(t,k,items,c){
+  var cls=k==="P"?" pm":k==="S"?" sm":" cm";
+  var h='<div class="sec"><h3>'+t+'</h3><div class="chips">';
+  if(!items.length)h+='<span class="soon">Details coming in the next iteration.</span>';
+  items.forEach(function(it){var id=k+":"+it[0];h+='<button class="chip tip'+cls+(c.mad.indexOf(id)>-1?" on":"")+'" data-a="mad" data-k="'+esc(id)+'" data-tip="'+esc(it[1])+'">'+esc(it[0])+'</button>'});
+  return h+'</div></div>';
+}
+function sanityHtml(c){
+  var left=c.sanity.filter(Boolean).length;
+  var boxes=c.sanity.map(function(av,i){var on=!av;var t=i%2?"som":"psy";return '<button class="sb '+t+(on?" on":"")+'" data-a="box" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+(t==="psy"?"Psychogenic":"Somatic")+' sanity point '+(i+1)+'">'+(on?"✓":"")+'</button>'}).join("");
+  var h='<div class="san"><div class="row"><span class="hpt"></span><label class="im">INT mod <input type="number" data-a="int" value="'+c.int+'"></label><button data-a="sclear">Clear all</button></div>'
+  +'<div class="boxes">'+boxes+'</div><div class="legend"><span class="psy"></span>Psychogenic<span class="som"></span>Somatic · ticked = used</div>';
+  h+=sect("Psychogenic Madness","P",PSY,c)+sect("Somatic Madness","S",SOM,c)+sect("Moments of Courage","C",COU,c);
+  return h+'</div>';
+}
+var S={round:1,turn:0,list:[]};
+try{var raw=localStorage.getItem("dnd-combat");if(raw){var p=JSON.parse(raw);if(p&&p.list)S=p}}catch(e){}
+function save(){try{localStorage.setItem("dnd-combat",JSON.stringify(S))}catch(e){};if(typeof obrSyncSoon==="function")obrSyncSoon()}
+function esc(t){return String(t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function activeId(){var c=S.list[S.turn];return c?c.id:null}
+function sortKeep(){var id=activeId();S.list.sort(function(a,b){return b.init-a.init});var i=S.list.findIndex(function(c){return c.id===id});S.turn=i<0?0:i}
+function find(id){return S.list.find(function(c){return c.id===id})}
+function render(){
+  document.getElementById("rd").textContent=S.round;
+  var h="";
+  if(!S.list.length)h='<div class="empty">No combatants yet. Add the party and enemies above.</div>';
+  S.list.forEach(function(c,i){
+    var pct=Math.max(0,Math.min(100,c.hp/c.max*100));
+    var col=pct>50?"var(--ok)":pct>25?"var(--warn)":"var(--bad)";
+    h+='<div class="c '+c.side+(i===S.turn?" act":"")+(c.hp<=0?" dead":"")+(dsF3(c)?" d3":"")+'" data-id="'+c.id+'">'
+    +'<div class="top"><button class="cc" data-a="card" aria-expanded="'+!!c.cardOpen+'" aria-label="Expand or collapse"><span class="car'+(c.cardOpen?" o":"")+'">&gt;</span></button><input class="ini" type="number" data-a="init" value="'+c.init+'" aria-label="Initiative">'
+    +(c.tokImg?'<img class="tok" src="'+esc(c.tokImg)+'" alt="" onerror="this.remove()">':'')+'<div class="hd"><div class="l1"><span class="nm">'+(i===S.turn?"▶ ":"")+esc(c.name)+(dsF3(c)?" ☠️":"")+'</span>'+(c.lvl?'<span class="ac">'+(c.side==="pc"?"Lv ":"CR ")+esc(c.lvl)+'</span>':"")+'<span class="ac">AC '+c.ac+'</span></div>'+(c.cls||c.sub?'<div class="l2">'+(c.cls?'<span class="ac">'+esc(c.cls)+'</span>':"")+(c.sub?'<span class="ac">'+esc(c.sub)+'</span>':"")+'</div>':"")+'</div>'
+    +'<button class="x" data-a="rm" aria-label="Remove">✕</button></div>'
+    +'<div class="hp"><i style="width:'+pct+'%;background:'+col+'"></i></div>'
+    +(c.cardOpen?'<div class="row"><span class="hpt">'+c.hp+' / '+c.max+' HP</span>'+'<label class="im">Temp HP <input type="number" min="0" data-a="thp" value="'+(c.thp||0)+'"></label>'
+    +'<input type="number" min="0" placeholder="amt" data-r="amt" aria-label="Amount">'
+    +'<button data-a="dmg">Damage</button><button data-a="heal">Heal</button></div>'
+    +statsHtml(c)+dsec("cond",c,"Conditions:"+(isOpen(c,"cond")||!c.conds.length?"":' <span class="red">'+c.conds.map(esc).join(", ")+'</span>'),'<div class="chips">'+CONDS.map(function(k){return '<button class="chip tip'+(c.conds.indexOf(k)>-1?" on":"")+'" data-a="cond" data-k="'+k+'" data-tip="'+esc(CTIP[k]||"")+'">'+k+'</button>'}).join("")+'</div>'+(c.conds.indexOf("Wildshape")>-1?wsHtml(c):""))+(c.side==="pc"?dsec("san",c,'Sanity <span class="ac">'+c.sanity.filter(Boolean).length+"/"+c.sanity.length+'</span>'+(isOpen(c,"san")?"":sanTags(c)),sanityHtml(c))+dsec("ammo",c,"Ammunition"+(isOpen(c,"ammo")?"":ammoSum(c)),ammoHtml(c))+(hasSlots(c)?dsec("slot",c,'Spell Slots <span class="ac">'+slotSum(c)+'</span>',slotHtml(c)):"")+dsec("oth",c,"Other"+(isOpen(c,"oth")?"":othSum(c)),othHtml(c))+dsec("exh",c,'Exhaustion <span class="ac">'+c.exh.filter(Boolean).length+'/6</span>',exhHtml(c))+dsec("death",c,"Death Saves"+(isOpen(c,"death")?"":deathSum(c)),deathHtml(c)):"")+(obrOk()?dsec("obr",c,"Owlbear Rodeo"+(c.tok?' <span class="ac">linked</span>':""),obrHtml(c)):""):sumHtml(c))+'</div>';
+  });
+  document.getElementById("list").innerHTML=h;
+  save();
+}
+document.getElementById("add").addEventListener("submit",function(e){
+  e.preventDefault();
+  var n=fn.value.trim(),q=Math.max(1,Math.min(20,+fq.value||1)),mx=Math.max(1,+fh.value||1);
+  var id0=activeId(),mc=buildCls();
+  for(var i=1;i<=q;i++){
+    S.list.push({id:Date.now()+"-"+Math.random().toString(36).slice(2,6)+i,name:q>1?n+" "+i:n,init:+fi.value||0,hp:mx,max:mx,ac:+fa.value||0,side:fs.value,conds:[],lvl:mc.lvl,cl:mc.cl,cls:mc.cls,sub:mc.sub,hs:fs.value==="pc"&&!hsl.hidden?[].map.call(document.querySelectorAll(".hs"),function(x){return Math.max(0,Math.min(9,+x.value||0))}):undefined});
+  }
+  if(id0){var cur=id0;S.turn=S.list.findIndex(function(c){return c.id===cur})}
+  var keep=activeId();S.list.sort(function(a,b){return b.init-a.init});
+  S.turn=keep?S.list.findIndex(function(c){return c.id===keep}):0;
+  S.list.forEach(fixSan);fn.value="";fn.focus();render();
+});
+function step(d){
+  if(!S.list.length)return;
+  S.turn+=d;
+  if(S.turn>=S.list.length){S.turn=0;S.round++}
+  if(S.turn<0){if(S.round>1){S.round--;S.turn=S.list.length-1}else S.turn=0}
+  render();
+}
+document.getElementById("next").onclick=function(){step(1)};
+document.getElementById("prev").onclick=function(){step(-1)};
+document.getElementById("newr").onclick=function(){
+  if(S.list.length&&!confirm("Clear all combatants and reset the round?"))return;
+  S={round:1,turn:0,list:[],hideForm:S.hideForm};render();
+};
+var L=document.getElementById("list");
+L.addEventListener("click",function(e){
+  var b=e.target.closest("button[data-a]");if(!b)return;
+  var card=b.closest(".c"),c=find(card.dataset.id),a=b.dataset.a;if(!c)return;
+  if(a==="rm"){var id=activeId();S.list=S.list.filter(function(x){return x!==c});var i=S.list.findIndex(function(x){return x.id===id});S.turn=i<0?Math.min(S.turn,Math.max(0,S.list.length-1)):i}
+  else if(a==="otp"){var tq=c.oth[+b.dataset.i];if(tq&&tq.tm)tq.run=!tq.run}
+  else if(a==="ds"){var da=b.dataset.t==="s"?c.dsS:c.dsF,di=+b.dataset.i;da[di]=!da[di]}
+  else if(a==="dsclear"){c.dsS=[false,false,false];c.dsF=[false,false,false]}
+  else if(a==="olink"){obrLink(c).then(render)}
+  else if(a==="olinkx"){obrUnlink(c).then(render)}
+  else if(a==="opush"){delete SIG[c.id];obrSync().then(render)}
+  else if(a==="card"){c.cardOpen=!c.cardOpen}
+  else if(a==="hib"){c.hi=!c.hi}
+  else if(a==="oadd"){c.oth.push({n:"",q:0,ch:false,mx:0})}
+  else if(a==="odel"){c.oth.pop()}
+  else if(a==="orow"){var rr=c.oth[+b.dataset.i];if(rr)rr.q=rr.mx||0}
+  else if(a==="aadd"){c.ammo.push({n:"",q:0})}
+  else if(a==="adel"){c.ammo.pop()}
+  else if(a==="tog"){c.open=c.open||{};c.open[b.dataset.k]=!c.open[b.dataset.k]}
+  else if(a==="sl"){c.sp=c.sp||{};var lv=b.dataset.l,u=c.sp[lv]||0;c.sp[lv]=+b.dataset.i<u?u-1:u+1}
+  else if(a==="sreset"){c.sp={}}
+  else if(a==="ebox"){var ei=+b.dataset.i;c.exh[ei]=!c.exh[ei]}
+  else if(a==="box"){var ix=+b.dataset.i;c.sanity[ix]=!c.sanity[ix]}
+  else if(a==="sclear"){c.sanity=c.sanity.map(function(){return true})}
+  else if(a==="mad"){var m=b.dataset.k,q=c.mad.indexOf(m);if(q>-1)c.mad.splice(q,1);else{c.mad.push(m);applyFx(c,m)}}
+  else if(a==="cond"){var k=b.dataset.k,j=c.conds.indexOf(k);if(j>-1)c.conds.splice(j,1);else c.conds.push(k)}
+  else if(a==="dmg"||a==="heal"){
+    var v=Math.abs(+card.querySelector('[data-r="amt"]').value||0);if(!v)return;
+    if(a==="dmg"){var ab=Math.min(c.thp||0,v);c.thp=(c.thp||0)-ab;c.hp=Math.max(0,c.hp-(v-ab))}else c.hp=Math.min(c.max,c.hp+v);
+  }
+  render();
+});
+L.addEventListener("change",function(e){
+  if(e.target.dataset.a==="int"){var d=find(e.target.closest(".c").dataset.id);if(d){d.int=Math.round(+e.target.value||0);fixSan(d);render()}return}
+  if(e.target.dataset.a==="hi"){var hc=find(e.target.closest(".c").dataset.id);if(hc){hc.hi=e.target.checked;save()}return}
+  if(e.target.dataset.a==="otm"){var tc=find(e.target.closest(".c").dataset.id),tr=tc&&tc.oth[+e.target.dataset.i];if(tr){tr.dur=tr.dur||3600;if(e.target.checked){tr.tm=true;tr.rem=tr.dur;tr.run=true}else{tr.tm=false;tr.run=false;tr.rem=tr.dur}render()}return}
+  if(e.target.dataset.a==="td"){var dc=find(e.target.closest(".c").dataset.id),dr=dc&&dc.oth[+e.target.dataset.i];if(dr){var trow=e.target.closest(".tline"),hh=Math.max(0,Math.round(+trow.querySelector('[data-f="h"]').value||0)),mm=Math.max(0,Math.min(59,Math.round(+trow.querySelector('[data-f="m"]').value||0)));dr.dur=Math.max(60,hh*3600+mm*60);dr.rem=dr.dur;render()}return}
+  if(e.target.dataset.a==="oc"){var oc=find(e.target.closest(".c").dataset.id),orow=oc&&oc.oth[+e.target.dataset.i];if(orow){orow.ch=e.target.checked;if(orow.ch&&!orow.mx)orow.mx=orow.q||0;render()}return}
+  if(e.target.dataset.a==="thp"){var t=find(e.target.closest(".c").dataset.id);if(t){t.thp=Math.max(0,Math.round(+e.target.value||0));render()}return}
+  if(e.target.dataset.a==="ws"){var w=find(e.target.closest(".c").dataset.id);if(w){w.ws=w.ws||{};w.ws[e.target.dataset.f]=e.target.value;save()}return}
+  if(e.target.dataset.a!=="init")return;
+  var c=find(e.target.closest(".c").dataset.id);if(!c)return;
+  c.init=+e.target.value||0;sortKeep();render();
+});
+L.addEventListener("mouseover",function(e){var t=e.target.closest(".tip");if(!t)return;t.classList.toggle("r",t.getBoundingClientRect().left+290>window.innerWidth)});
+var CLS={"Artificer":[],"Barbarian":["Path of the Berserker","Path of the Wild Heart","Path of the World Tree","Path of the Zealot"],"Bard":["College of Dance","College of Glamour","College of Lore","College of Valor"],"Cleric":["Life Domain","Light Domain","Trickery Domain","War Domain"],"Druid":["Circle of the Land","Circle of the Moon","Circle of the Sea","Circle of the Stars"],"Fighter":["Battle Master","Champion","Eldritch Knight","Psi Warrior"],"Monk":["Warrior of Mercy","Warrior of Shadow","Warrior of the Elements","Warrior of the Open Hand"],"Paladin":["Oath of Devotion","Oath of Glory","Oath of the Ancients","Oath of Vengeance"],"Ranger":["Beast Master","Fey Wanderer","Gloom Stalker","Hunter"],"Rogue":["Arcane Trickster","Assassin","Soulknife","Thief"],"Sorcerer":["Aberrant Sorcery","Clockwork Sorcery","Draconic Sorcery","Wild Magic Sorcery"],"Warlock":["Archfey Patron","Celestial Patron","Fiend Patron","Great Old One Patron"],"Wizard":["Abjurer","Diviner","Evoker","Illusionist"]};
+var EXT=[
+["Dungeon Master’s Guide",{Cleric:["Death Domain"],Paladin:["Oathbreaker"]}],
+["Sword Coast Adventurer’s Guide",{Barbarian:["Path of the Battlerager"],Monk:["Way of the Long Death"],Paladin:["Oath of the Crown"],Warlock:["The Undying"]}],
+["Xanathar’s Guide to Everything",{Barbarian:["Path of the Ancestral Guardian","Path of the Storm Herald"],Bard:["College of Swords","College of Whispers"],Cleric:["Forge Domain"],Druid:["Circle of Dreams","Circle of the Shepherd"],Fighter:["Cavalier","Samurai"],Monk:["Way of the Drunken Master","Way of the Kensei","Way of the Sun Soul"],Paladin:["Oath of Conquest","Oath of Redemption"],Ranger:["Horizon Walker","Monster Slayer"],Rogue:["Inquisitive","Mastermind","Scout","Swashbuckler"],Sorcerer:["Divine Soul","Storm Sorcery"],Warlock:["The Hexblade"],Wizard:["War Magic"]}],
+["Tasha’s Cauldron of Everything",{Barbarian:["Path of the Beast","Path of Wild Magic"],Bard:["College of Creation","College of Eloquence"],Cleric:["Order Domain","Peace Domain","Twilight Domain"],Druid:["Circle of Spores","Circle of Wildfire"],Fighter:["Rune Knight"],Monk:["Way of the Astral Self"],Paladin:["Oath of the Watchers"],Ranger:["Swarmkeeper"],Warlock:["The Fathomless","The Genie"],Wizard:["Order of Scribes"]}],
+["Explorer’s Guide to Wildemount",{Fighter:["Echo Knight"],Wizard:["Chronurgy Magic","Graviturgy Magic"]}],
+["Fizban’s Treasury of Dragons",{Monk:["Way of the Ascendant Dragon"],Ranger:["Drakewarden"]}],
+["Bigby Presents: Glory of the Giants",{Barbarian:["Path of the Giant"]}],
+["Forgotten Realms: Heroes of Faerûn",{Bard:["College of the Moon"],Cleric:["Knowledge Domain"],Fighter:["Banneret"],Paladin:["Oath of the Noble Genies"],Ranger:["Winter Walker"],Rogue:["Scion of the Three"],Sorcerer:["Spellfire Sorcery"],Wizard:["Bladesinger"]}],
+["Eberron: Forge of the Artificer",{Artificer:["Alchemist","Armorer","Artillerist","Battle Smith","Cartographer"]}],
+["Ravenloft: The Horrors Within",{Artificer:["Reanimator"],Bard:["College of Spirits"],Cleric:["Grave Domain"],Ranger:["Hollow Warden"],Rogue:["Phantom"],Sorcerer:["Shadow Sorcery"],Warlock:["Undead Patron"]}],
+["Arcana Unleashed",{Cleric:["Arcana Domain"],Fighter:["Arcane Archer"],Monk:["Warrior of the Mystic Arts"],Warlock:["Vestige Patron"],Wizard:["Conjurer","Enchanter","Necromancer","Transmuter"]}]
+];
+function sopts(k){
+  var g=function(l,a){return a.length?'<optgroup label="'+l+'">'+a.map(function(x){return '<option>'+x+'</option>'}).join("")+'</optgroup>':""};
+  var h=g("Player’s Handbook (2024)",CLS[k]||[]);
+  EXT.forEach(function(b){h+=g(b[0],b[1][k]||[])});
+  return h+'<option>Homebrew</option>';
+}
+function opts(a){return a.concat(["Homebrew"]).map(function(x){return '<option>'+x+'</option>'}).join("")}
+function syncSub(){fuh.hidden=fu.value!=="Homebrew"}
+function syncCls(){var k=fc.value;fu.innerHTML=sopts(k);fch.hidden=k!=="Homebrew";syncHs();syncSub()}
+fc.innerHTML=opts(Object.keys(CLS));fc.onchange=syncCls;fu.onchange=syncSub;
+fs.onchange=function(){pcx.hidden=fs.value!=="pc"};
+syncCls();
+var FX={"S:Faint":"Unconscious","S:Fearful":"Frightened","S:Histrionic":"Incapacitated"};
+function applyFx(c,id){
+  if(id==="S:Exhausted"){if(c.exh.filter(Boolean).length<5)c.exh[c.exh.indexOf(false)]=true}
+  else if(FX[id]&&c.conds.indexOf(FX[id])<0)c.conds.push(FX[id]);
+}
+function wsHtml(c){
+  var w=c.ws||{};
+  return '<div class="ws row"><b>Wildshape</b>'+[["name","Name","text"],["hp","HP","number"],["ac","AC","number"],["spd","Speed","text"]].map(function(f){return '<label class="im">'+f[1]+' <input type="'+f[2]+'" data-a="ws" data-f="'+f[0]+'" value="'+esc(w[f[0]]==null?"":w[f[0]])+'"></label>'}).join("")+'</div>';
+}
+var SLT={F:["2","3","42","43","432","433","4331","4332","43331","43332","433321","433321","4333211","4333211","43332111","43332111","433321111","433331111","433332111","433332211"],H:["2","2","3","3","42","42","43","43","432","432","433","433","4331","4331","4332","4332","43331","43331","43332","43332"],T:["","","2","3","4","4","42","42","42","43","43","43","432","432","432","433","433","433","4331","4331"],W:["1","2","02","02","002","002","0002","0002","00002","00002","000003","000003","000003","000003","000003","000003","000004","000004","000004","000004"]};
+var CT={Bard:"F",Cleric:"F",Druid:"F",Sorcerer:"F",Wizard:"F",Paladin:"H",Ranger:"H",Artificer:"H"};
+function slotMax(c){
+  if(c.hs)return c.hs.map(function(n){return +n||0});
+  var out=[0,0,0,0,0,0,0,0,0],t=CT[c.cls];
+  if(!t&&(c.sub==="Eldritch Knight"||c.sub==="Arcane Trickster"))t="T";
+  if(!t)return out;
+  var s=SLT[t][Math.max(1,Math.min(20,parseInt(c.lvl,10)||1))-1]||"";
+  for(var i=0;i<s.length;i++)out[i]=+s[i];
+  return out;
+}
+function slotSum(c){var t=0,r=0,sp=c.sp||{};slots(c).forEach(function(n,i){t+=n;r+=n-Math.min(sp[i+1]||0,n)});var pt=pactOf(c);if(pt){t+=pt.n;r+=pt.n-Math.min(sp.p||0,pt.n)}return r+"/"+t}
+function slotHtml(c){
+  var ord=["1st","2nd","3rd","4th","5th","6th","7th","8th","9th"],h="";
+  slots(c).forEach(function(n,i){
+    if(!n)return;
+    var u=Math.min((c.sp||{})[i+1]||0,n),b="";
+    for(var j=0;j<n;j++){b+='<button class="sb sl'+(j<u?" on":"")+'" data-a="sl" data-l="'+(i+1)+'" data-i="'+j+'" aria-pressed="'+(j<u)+'" aria-label="'+ord[i]+' level slot '+(j+1)+'">'+(j<u?"\u2713":"")+'</button>'}
+    h+='<div class="slr"><span class="slv">'+ord[i]+'</span><div class="boxes">'+b+'</div></div>';
+  });
+  var pt=pactOf(c);
+  if(pt){var pu=Math.min((c.sp||{}).p||0,pt.n),pb="";for(var j=0;j<pt.n;j++){pb+='<button class="sb sl'+(j<pu?" on":"")+'" data-a="sl" data-l="p" data-i="'+j+'" aria-pressed="'+(j<pu)+'" aria-label="Pact slot '+(j+1)+'">'+(j<pu?"\u2713":"")+'</button>'}h+='<div class="slr"><span class="slv">Pact</span><div class="boxes">'+pb+'</div><span class="ac">'+ord[pt.l-1]+' level</span></div>'}
+  return h+'<button data-a="sreset">Clear all</button>';
+}
+function isOpen(c,k){return !!(c.open&&c.open[k])}
+function dsec(k,c,t,b){
+  var o=isOpen(c,k);
+  return '<div class="ds"><button class="dh" data-a="tog" data-k="'+k+'" aria-expanded="'+o+'"><span class="car'+(o?" o":"")+'">&gt;</span> '+t+'</button>'+(o?'<div class="db">'+b+'</div>':'')+'</div>';
+}
+function ammoHtml(c){
+  var h=c.ammo.map(function(r,i){return '<div class="ar row"><input type="text" data-a="an" data-i="'+i+'" placeholder="Ammo" value="'+esc(r.n)+'" aria-label="Ammunition name"><input type="number" min="0" data-a="aq" data-i="'+i+'" value="'+(r.q||0)+'" aria-label="Amount"></div>'}).join("");
+  return h+'<div class="row" style="margin-top:6px"><button data-a="aadd" aria-label="Add row">+</button><button data-a="adel" aria-label="Delete last row">\u2212</button></div>';
+}
+function ammoSum(c){var s=c.ammo.filter(function(r){return r.n}).map(function(r){return esc(r.n)+" "+(r.q||0)}).join(", ");return s?' <span class="ac">'+s+'</span>':""}
+L.addEventListener("input",function(e){var d=e.target.dataset;if(d.a!=="an"&&d.a!=="aq")return;var c=find(e.target.closest(".c").dataset.id);if(!c||!c.ammo[d.i])return;if(d.a==="an")c.ammo[d.i].n=e.target.value;else c.ammo[d.i].q=Math.max(0,+e.target.value||0);save()});
+function sanTags(c){var s=c.mad.map(function(id){return '<span class="tg t'+id.charAt(0)+'">'+esc(id.slice(2))+'</span>'}).join(", ");return s?' <span>'+s+'</span>':""}
+function classes(c){return c.cl||[{cls:c.cls,sub:c.sub,lvl:parseInt(c.lvl,10)||1}]}
+function pactOf(c){var n=0,l=0;classes(c).forEach(function(x){if(x.cls==="Warlock"){var s=SLT.W[Math.max(1,Math.min(20,x.lvl))-1];for(var i=0;i<s.length;i++)if(+s[i]){n+=+s[i];l=Math.max(l,i+1)}}});return n?{n:n,l:l}:null}
+function slots(c){
+  var cl=classes(c),out=[0,0,0,0,0,0,0,0,0],n=0,ml=0;
+  cl.forEach(function(x){var t=CT[x.cls]||((x.sub==="Eldritch Knight"||x.sub==="Arcane Trickster")?"T":"");if(!t)return;var lv=Math.max(1,Math.min(20,x.lvl));if(t==="T"&&lv<3)return;n++;ml+=t==="F"?lv:t==="H"?Math.ceil(lv/2):Math.floor(lv/3)});
+  if(n===1){cl.forEach(function(x){slotMax({cls:x.cls,sub:x.sub,lvl:x.lvl}).forEach(function(v,i){out[i]+=v})})}
+  else if(n>1){var s=SLT.F[Math.max(1,Math.min(20,ml))-1]||"";for(var i=0;i<s.length;i++)out[i]=+s[i]}
+  (c.hs||[]).forEach(function(v,i){out[i]+=+v||0});
+  return out;
+}
+function hasSlots(c){return slots(c).some(Boolean)||!!pactOf(c)}
+function syncHs(){hsl.hidden=!(fc.value==="Homebrew"||[].some.call(document.querySelectorAll(".mcc"),function(s){return s.value==="Homebrew"}))}
+function mkRow(){
+  var d=document.createElement("div");d.className="mrow";
+  d.innerHTML='<select class="mcc">'+opts(Object.keys(CLS))+'</select><select class="mcu"></select><input class="mcl" type="number" min="1" max="20" value="1" aria-label="Class level"><input class="mch" placeholder="Class name" hidden><input class="mhu" placeholder="Subclass name" hidden>';
+  var cs=d.querySelector(".mcc"),us=d.querySelector(".mcu"),ch=d.querySelector(".mch"),uh=d.querySelector(".mhu");
+  function su(){uh.hidden=us.value!=="Homebrew"}
+  function sc(){us.innerHTML=sopts(cs.value);ch.hidden=cs.value!=="Homebrew";su();syncHs()}
+  cs.onchange=sc;us.onchange=su;sc();return d;
+}
+function buildCls(){
+  if(fs.value!=="pc")return{lvl:fl.value.trim()||"1",cls:"",sub:"",cl:undefined};
+  var cv=function(n){return Math.max(1,Math.min(20,parseInt(n,10)||1))};
+  var rows=[{cls:fc.value==="Homebrew"?fch.value.trim():fc.value,sub:fu.value==="Homebrew"?fuh.value.trim():fu.value,lvl:cv(fl.value)}];
+  if(fmc.checked)[].forEach.call(document.querySelectorAll(".mrow"),function(r){var a=r.querySelector(".mcc").value,b=r.querySelector(".mcu").value;rows.push({cls:a==="Homebrew"?r.querySelector(".mch").value.trim():a,sub:b==="Homebrew"?r.querySelector(".mhu").value.trim():b,lvl:cv(r.querySelector(".mcl").value)})});
+  return{cl:rows,lvl:String(rows.reduce(function(s,x){return s+x.lvl},0)),cls:rows.length>1?rows.map(function(x){return x.cls+" "+x.lvl}).join(" / "):rows[0].cls,sub:rows.map(function(x){return x.sub}).filter(Boolean).join(" / ")};
+}
+fmc.onchange=function(){mcx.hidden=!fmc.checked;fll.textContent=fmc.checked?"Level (class 1)":"Level / CR";mrows.innerHTML="";if(fmc.checked)mrows.appendChild(mkRow());syncHs()};
+madd.onclick=function(){if(mrows.children.length<11)mrows.appendChild(mkRow())};
+mdel.onclick=function(){if(mrows.children.length>1){mrows.removeChild(mrows.lastChild);syncHs()}};
+function othHtml(c){
+  var h=c.oth.map(function(r,i){return '<div class="ar row"><input type="text" data-a="on" data-i="'+i+'" placeholder="Name" value="'+esc(r.n)+'" aria-label="Item name"><input type="number" min="0" data-a="oq" data-i="'+i+'" value="'+(r.q||0)+'" aria-label="'+(r.ch?'Charges left':'Amount')+'">'+(r.ch?'<span>/</span><input type="number" min="0" class="mx" data-a="om" data-i="'+i+'" value="'+(r.mx||0)+'" aria-label="Max charges">':'')+'<label class="im"><input type="checkbox" data-a="oc" data-i="'+i+'"'+(r.ch?' checked':'')+'> Charges</label>'+(r.ch?'<button data-a="orow" data-i="'+i+'" aria-label="Reset charges to max">Reset</button>':'')+'<label class="im"><input type="checkbox" data-a="otm" data-i="'+i+'"'+(r.tm?' checked':'')+'> Timer</label>'+(r.tm?tlineHtml(c,r,i):'')+'</div>'}).join("");
+  return h+'<div class="row" style="margin-top:6px"><button data-a="oadd" aria-label="Add row">+</button><button data-a="odel" aria-label="Delete last row">\u2212</button></div>';
+}
+function othSum(c){var s=c.oth.filter(function(r){return r.n}).map(function(r){return esc(r.n)+" "+(r.q||0)+(r.ch?"/"+(r.mx||0):"")}).join(", ");return s?' <span class="ac">'+s+'</span>':""}
+L.addEventListener("input",function(e){var d=e.target.dataset;if(d.a!=="on"&&d.a!=="oq"&&d.a!=="om")return;var c=find(e.target.closest(".c").dataset.id),r=c&&c.oth[d.i];if(!r)return;if(d.a==="on")r.n=e.target.value;else if(d.a==="oq")r.q=Math.max(0,+e.target.value||0);else r.mx=Math.max(0,+e.target.value||0);save()});
+async function doExport(){
+  var data=JSON.stringify(S,null,1),name="dm-screen-"+new Date().toISOString().slice(0,10)+".json",dl=null;
+  try{dl=typeof claude!=="undefined"&&claude.use?await claude.use("downloads"):null}catch(e){dl=null}
+  if(dl){try{await dl.save({filename:name,data:data})}catch(e){if(e&&e.code!=="declined")alert("Couldn’t save the file here. Try opening the page in a browser on a computer.")}return}
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+function cleanImport(p){
+  var n=function(v){return Math.round(+v)||0};
+  if(!p||!Array.isArray(p.list))throw new Error("bad");
+  var out={round:Math.max(1,n(p.round)),turn:Math.max(0,n(p.turn)),hideForm:!!p.hideForm,list:[]};
+  p.list.forEach(function(c,k){
+    if(!c||typeof c!=="object")return;
+    var o={id:"i"+Date.now()+"-"+k,name:String(c.name||"Unnamed"),init:n(c.init),hp:n(c.hp),max:Math.max(1,n(c.max)),ac:n(c.ac),thp:Math.max(0,n(c.thp)),side:c.side==="pc"?"pc":"foe",lvl:String(c.lvl==null?"":c.lvl),cls:String(c.cls||""),sub:String(c.sub||""),int:n(c.int)};
+    ["pp","pi","dc"].forEach(function(k){if(c[k]!==""&&c[k]!=null)o[k]=n(c[k])});o.hi=!!c.hi;if(c.tok)o.tok=String(c.tok);o.tokName=String(c.tokName||"");if(/^https:\/\//.test(String(c.tokImg||"")))o.tokImg=String(c.tokImg);o.cardOpen=!!c.cardOpen;o.dsS=(Array.isArray(c.dsS)?c.dsS:[]).slice(0,3).map(Boolean);o.dsF=(Array.isArray(c.dsF)?c.dsF:[]).slice(0,3).map(Boolean);
+    o.conds=(Array.isArray(c.conds)?c.conds:[]).filter(function(x){return CONDS.indexOf(x)>-1});
+    o.mad=(Array.isArray(c.mad)?c.mad:[]).map(String).filter(function(x){return /^[PSC]:/.test(x)});
+    o.exh=(Array.isArray(c.exh)?c.exh:[]).slice(0,6).map(Boolean);
+    o.sanity=(Array.isArray(c.sanity)?c.sanity:[]).map(Boolean);
+    if(c.ws&&typeof c.ws==="object")o.ws={name:String(c.ws.name||""),hp:String(c.ws.hp||""),ac:String(c.ws.ac||""),spd:String(c.ws.spd||"")};
+    o.ammo=(Array.isArray(c.ammo)?c.ammo:[]).map(function(r){return{n:String(r&&r.n||""),q:Math.max(0,n(r&&r.q))}});
+    o.oth=(Array.isArray(c.oth)?c.oth:[]).map(function(r){return{n:String(r&&r.n||""),q:Math.max(0,n(r&&r.q)),ch:!!(r&&r.ch),mx:Math.max(0,n(r&&r.mx)),tm:!!(r&&r.tm),dur:Math.max(60,n(r&&r.dur)||3600),rem:Math.max(0,n(r&&r.rem)),run:!!(r&&r.run)}});
+    o.sp={};if(c.sp&&typeof c.sp==="object")Object.keys(c.sp).forEach(function(k2){if(/^([1-9]|p)$/.test(k2))o.sp[k2]=Math.max(0,n(c.sp[k2]))});
+    o.open={};if(c.open&&typeof c.open==="object")["cond","san","ammo","slot","oth","exh","death","obr"].forEach(function(k2){if(c.open[k2])o.open[k2]=true});
+    if(Array.isArray(c.cl))o.cl=c.cl.slice(0,12).map(function(x){return{cls:String(x&&x.cls||""),sub:String(x&&x.sub||""),lvl:Math.max(1,Math.min(20,n(x&&x.lvl)||1))}});
+    if(Array.isArray(c.hs))o.hs=c.hs.slice(0,9).map(function(v){return Math.max(0,Math.min(9,n(v)))});
+    out.list.push(o);
+  });
+  out.list.forEach(fixSan);
+  out.turn=Math.min(out.turn,Math.max(0,out.list.length-1));
+  return out;
+}
+expb.onclick=doExport;
+impb.onclick=function(){impf.click()};
+impf.onchange=function(){
+  var f=impf.files[0];impf.value="";if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){
+    var d;try{d=cleanImport(JSON.parse(r.result))}catch(e){alert("That file doesn’t look like a Dungeon Master Screen export.");return}
+    if(!confirm("Replace everything currently on this screen with the imported file?"))return;
+    S=d;save();applyForm();render();
+  };
+  r.readAsText(f);
+};
+function statsHtml(c){
+  var f=function(k,l){return '<label class="im">'+l+' <input type="number" data-a="st" data-f="'+k+'" value="'+(c[k]==null?"":c[k])+'"></label>'};
+  return '<div class="row stats">'+f("pp","Passive Perception")+f("pi","Passive Insight")+f("dc","Spell Save DC")+(c.side==="pc"?'<label class="im"><input type="checkbox" data-a="hi"'+(c.hi?" checked":"")+'> Heroic Inspiration</label>':"")+'</div>';
+}
+L.addEventListener("input",function(e){if(e.target.dataset.a!=="st")return;var c=find(e.target.closest(".c").dataset.id);if(!c)return;var v=e.target.value;c[e.target.dataset.f]=v===""?"":Math.round(+v)||0;save()});
+var DROP="data:image/png;base64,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";
+function sumHtml(c){
+  var n=function(v){return v===""||v==null?"–":esc(v)};
+  var h='<div class="sum"><span class="si">'+c.hp+' 🩸</span><span class="si">'+(c.thp||0)+'<img class="drop" src="'+DROP+'" alt="Temp HP" title="Temp HP"></span><span class="si" title="Passive Perception">'+n(c.pp)+' 👁️</span><span class="si" title="Passive Insight">'+n(c.pi)+' 🧠</span><span class="si" title="Spell Save DC">'+n(c.dc)+' ✨</span>';
+  if(c.side==="pc"){
+    var ex=c.exh.filter(Boolean).length;
+    h+=(c.hi?'<button class="hib" data-a="hib" title="Heroic Inspiration (click to spend)">🌟</button>':'<button class="hib empty" data-a="hib" title="No Heroic Inspiration (click to gain)" aria-label="Gain Heroic Inspiration">☆</button>');
+    h+='<span class="si" title="Sanity">'+c.sanity.filter(Boolean).length+' 🤯</span><span class="si" title="Exhaustion">'+ex+' '+(ex?'🪫':'🔋')+'</span>';
+  }
+  if(c.side==="pc")h+='<span class="si" title="Failed death saves">'+c.dsF.filter(Boolean).length+' 💀</span>';
+  if(c.oth&&c.oth.some(function(r){return r.tm}))h+='<span class="si tmr'+(S.tpause||!c.oth.some(function(r){return r.tm&&r.run})?' pz':'')+'" title="'+esc(c.oth.filter(function(r){return r.tm}).map(function(r){return (r.n||"Item")+" "+fmt(r.rem==null?r.dur:r.rem)}).join(", "))+'">⏱️</span>';
+  var t=c.conds.map(function(x){return '<span class="red">'+esc(x)+'</span>'}).concat(c.mad.map(function(id){return '<span class="tg t'+id.charAt(0)+'">'+esc(id.slice(2))+'</span>'}));
+  return h+'</div><div class="sumc">'+t.join(", ")+'</div>';
+}
+function dsF3(c){return c.side==="pc"&&Array.isArray(c.dsF)&&c.dsF.filter(Boolean).length>=3}
+function deathHtml(c){
+  var row=function(l,t,arr,cls){return '<div class="slr"><span class="slv w">'+l+'</span><div class="boxes">'+arr.map(function(on,i){return '<button class="sb '+cls+(on?" on":"")+'" data-a="ds" data-t="'+t+'" data-i="'+i+'" aria-pressed="'+on+'" aria-label="'+l+' '+(i+1)+'">'+(on?"✓":"")+'</button>'}).join("")+'</div></div>'};
+  return row("Successes","s",c.dsS,"dss")+row("Failures","f",c.dsF,"dsf")+'<button data-a="dsclear">Clear</button>';
+}
+function deathSum(c){return ' <span class="ac">'+c.dsS.filter(Boolean).length+'✓ '+c.dsF.filter(Boolean).length+'✗</span>'}
+var POP=[],LT=Date.now(),TC=0;
+function fmt(s){s=Math.max(0,Math.ceil(s));var h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h+":"+(m<10?"0":"")+m+":"+(x<10?"0":"")+x}
+function tlineHtml(c,r,i){
+  var d=r.dur||3600,h=Math.floor(d/3600),m=Math.round(d%3600/60),pz=!r.run||S.tpause;
+  return '<div class="tline">Lasts <input type="number" min="0" max="99" data-a="td" data-f="h" data-i="'+i+'" value="'+h+'" aria-label="Hours"> h <input type="number" min="0" max="59" data-a="td" data-f="m" data-i="'+i+'" value="'+m+'" aria-label="Minutes"> m <span class="tt'+(pz?' pz':'')+'" data-tt="'+c.id+':'+i+'">'+fmt(r.rem==null?d:r.rem)+'</span><button data-a="otp" data-i="'+i+'" aria-label="Pause or resume">'+(r.run?'\u23f8\ufe0f':'\u25b6\ufe0f')+'</button>'+(pz?' <span class="ac">'+(S.tpause?'(all timers paused)':'(paused)')+'</span>':'')+'</div>';
+}
+function renderPop(){pop.innerHTML=POP.map(function(p,i){return '<div class="toast" role="alert"><button class="x tc" data-p="'+i+'" aria-label="Dismiss">✕</button><b>'+esc(p.t)+'</b>'+(p.w?'<div class="ac">'+esc(p.w)+'</div>':'')+'</div>'}).join("")}
+pop.addEventListener("click",function(e){var b=e.target.closest("[data-p]");if(!b)return;POP.splice(+b.dataset.p,1);renderPop()});
+function applyTp(){tpb.title=S.tpause?"Resume all timers":"Pause all timers";tpb.textContent=S.tpause?"\u25b6\ufe0f Timers":"\u23f8\ufe0f Timers"}
+tpb.onclick=function(){S.tpause=!S.tpause;save();applyTp();render()};
+function tickTimers(){
+  var now=Date.now(),dt=(now-LT)/1000;LT=now;
+  if(S.tpause||dt<=0)return;
+  var done=false,upd=false;
+  S.list.forEach(function(c){(c.oth||[]).forEach(function(r){
+    if(!r.tm||!r.run)return;
+    r.rem=(r.rem==null?r.dur:r.rem)-dt;upd=true;
+    if(r.rem<=0){r.tm=false;r.run=false;r.rem=r.dur;POP.push({t:"The "+(r.n||"item")+" has gone out!",w:c.name});done=true}
+  })});
+  if(done){save();renderPop();render();return}
+  if(upd){[].forEach.call(document.querySelectorAll("[data-tt]"),function(el){var p=el.dataset.tt.split(":"),c=find(p[0]),r=c&&c.oth[+p[1]];if(r)el.textContent=fmt(r.rem)});if(++TC%5===0)save()}
+}
+setInterval(tickTimers,1000);
+applyTp();
+var OB=null,OBOK=false,KEY_SB="com.owlbear-rodeo-bubbles-extension/metadata",KEY_LBL="com.thebleedingear.dmledger/label",SIG={},ST={};
+function obrOk(){return OBOK}
+function obrNum(v){return Math.max(0,Math.round(+v)||0)}
+function obrStatus(c,t){ST[c.id]=t;var el=document.querySelector('[data-ost="'+c.id+'"]');if(el)el.textContent=t}
+if(typeof OBRSDK!=="undefined"&&OBRSDK.default&&OBRSDK.default.isAvailable){
+  OB=OBRSDK.default;
+  OB.onReady(function(){
+    OB.scene.isReady().then(function(r){OBOK=r;render();if(r)obrSyncSoon(true)}).catch(function(){});
+    OB.scene.onReadyChange(function(r){OBOK=r;render();if(r)obrSyncSoon(true)});
+    try{OB.action.setWidth(560);OB.action.setHeight(820)}catch(e){}
+  });
+}
+async function obrLink(c){
+  try{
+    var sel=await OB.player.getSelection();
+    if(!sel||!sel.length){obrStatus(c,"Select a token on the map first, then click Link.");return}
+    var items=await OB.scene.items.getItems(sel);
+    var it=items.find(function(x){return x.type==="IMAGE"})||items[0];
+    if(!it){obrStatus(c,"Couldn\u2019t find that token.");return}
+    c.tok=it.id;c.tokName=it.name||"Token";c.tokImg=(it.image&&it.image.url)||"";
+    delete SIG[c.id];save();obrStatus(c,"Linked to "+c.tokName+".");obrSyncSoon(true);
+  }catch(e){obrStatus(c,"Couldn\u2019t link: "+(e&&e.message||e))}
+}
+async function obrUnlink(c){
+  try{if(c.tok)await obrDropLabels(c.tok)}catch(e){}
+  delete c.tok;delete c.tokName;delete c.tokImg;delete SIG[c.id];save();obrStatus(c,"Unlinked.");
+}
+async function obrDropLabels(tokId){
+  var found=await OB.scene.items.getItems(function(i){var m=i.metadata[KEY_LBL];return !!m&&m.tok===tokId});
+  if(found.length)await OB.scene.items.deleteItems(found.map(function(i){return i.id}));
+}
+function obrSyncSoon(force){clearTimeout(obrSyncSoon.t);obrSyncSoon.t=setTimeout(function(){obrSync(force)},300)}
+async function obrSync(force){
+  if(!OB||!OBOK)return;
+  for(var k=0;k<S.list.length;k++){
+    var c=S.list[k];if(!c.tok)continue;
+    var sig=JSON.stringify([c.hp,c.max,c.thp||0,c.ac,c.conds,c.side,c.tok]);
+    if(!force&&SIG[c.id]===sig)continue;
+    try{await obrPush(c);SIG[c.id]=sig;obrStatus(c,"Synced at "+new Date().toLocaleTimeString())}
+    catch(e){obrStatus(c,"Sync failed: "+(e&&e.message||e))}
+  }
+}
+function lblPos(it,dpi){
+  var g=it.grid||{dpi:dpi,offset:{x:0,y:0}},k=dpi/(g.dpi||dpi),im=it.image||{width:dpi,height:dpi};
+  var w=im.width*k*it.scale.x,h=im.height*k*it.scale.y,ox=g.offset.x*k*it.scale.x,oy=g.offset.y*k*it.scale.y;
+  return {x:it.position.x+(w/2-ox),y:it.position.y+(h-oy)+6};
+}
+async function obrPush(c){
+  var it=(await OB.scene.items.getItems([c.tok]))[0];
+  if(!it)throw new Error("that token isn\u2019t in this scene");
+  await OB.scene.items.updateItems([it],function(arr){
+    var d=arr[0],o=d.metadata[KEY_SB];
+    o=(o&&typeof o==="object")?Object.assign({},o):{};
+    o.health=obrNum(c.hp);o["max health"]=obrNum(c.max);o["temporary health"]=obrNum(c.thp);o["armor class"]=obrNum(c.ac);
+    if(o.hide===undefined)o.hide=(c.side==="foe");
+    d.metadata[KEY_SB]=o;
+  });
+  var url=(it.image&&it.image.url)||"";
+  if(url&&url!==c.tokImg){c.tokImg=url;c.tokName=it.name||c.tokName;render()}
+  var text=c.conds.join(" \u00b7 ");
+  var found=await OB.scene.items.getItems(function(i){var m=i.metadata[KEY_LBL];return !!m&&m.tok===it.id});
+  if(!text){if(found.length)await OB.scene.items.deleteItems(found.map(function(i){return i.id}));return}
+  var pos=lblPos(it,await OB.scene.grid.getDpi());
+  if(found.length){
+    await OB.scene.items.updateItems(found,function(arr){arr.forEach(function(d){d.text.plainText=text;d.position=pos})});
+  }else{
+    var lbl=OBRSDK.buildLabel().plainText(text).position(pos).attachedTo(it.id).layer("ATTACHMENT").locked(true)
+      .disableAttachmentBehavior(["ROTATION","SCALE"]).fontSize(14).fillColor("#ffffff").padding(6)
+      .backgroundColor("#7a1f1f").backgroundOpacity(0.92).cornerRadius(8).metadata((function(){var m={};m[KEY_LBL]={tok:it.id};return m})()).build();
+    await OB.scene.items.addItems([lbl]);
+  }
+}
+function obrHtml(c){
+  var st=ST[c.id]||"";
+  if(!c.tok)return '<div class="row"><button data-a="olink">Link selected token</button></div><div class="ac" data-ost="'+c.id+'">'+esc(st||"Select a token on the map, then click the button.")+'</div>';
+  return '<div class="row"><b>'+esc(c.tokName||"Token")+'</b><button data-a="opush">Push now</button><button data-a="olink">Relink</button><button data-a="olinkx">Unlink</button></div><div class="ac" data-ost="'+c.id+'">'+esc(st)+'</div>';
+}
+
+function applyForm(){add.hidden=!!S.hideForm;tform.textContent=S.hideForm?"Show builder":"Hide builder"}
+tform.onclick=function(){S.hideForm=!S.hideForm;save();applyForm()};
+applyForm();
+nine.innerHTML=[1,2,3,4,5,6,7,8,9].map(function(n){return '<input type="number" min="0" max="9" value="0" class="hs" aria-label="Level '+n+' slots" title="Level '+n+'">'}).join("");
+S.list.forEach(fixSan);render();
+</script>
+</body>
+</html>
