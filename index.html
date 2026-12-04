@@ -532,7 +532,8 @@ function tickTimers(){
 }
 setInterval(tickTimers,1000);
 applyTp();
-var OB=null,OBOK=false,KEY_SB="com.owlbear-rodeo-bubbles-extension/metadata",KEY_LBL="com.thebleedingear.dmledger/label",SIG={},ST={};
+var COND_ICON={Blinded:"🙈",Charmed:"💘",Deafened:"🔇",Frightened:"😱",Grappled:"✊",Incapacitated:"🚫",Invisible:"👻",Paralyzed:"⚡",Petrified:"🗿",Poisoned:"🤢",Prone:"🧎",Restrained:"⛓️",Stunned:"💫",Unconscious:"💤",Concentrating:"🎯",Raging:"😡",Wildshape:"🐺"};
+var OB=null,OBOK=false,KEY_SB="com.owlbear-rodeo-bubbles-extension/metadata",KEY_LBL="com.thebleedingear.dmledger/label",SIG={},CSIG={},ST={};
 function obrOk(){return OBOK}
 function obrNum(v){return Math.max(0,Math.round(+v)||0)}
 function obrStatus(c,t){ST[c.id]=t;var el=document.querySelector('[data-ost="'+c.id+'"]');if(el)el.textContent=t}
@@ -557,7 +558,7 @@ async function obrLink(c){
 }
 async function obrUnlink(c){
   try{if(c.tok)await obrDropLabels(c.tok)}catch(e){}
-  delete c.tok;delete c.tokName;delete c.tokImg;delete SIG[c.id];save();obrStatus(c,"Unlinked.");
+  delete c.tok;delete c.tokName;delete c.tokImg;delete SIG[c.id];delete CSIG[c.id];save();obrStatus(c,"Unlinked.");
 }
 async function obrDropLabels(tokId){
   var found=await OB.scene.items.getItems(function(i){var m=i.metadata[KEY_LBL];return !!m&&m.tok===tokId});
@@ -570,16 +571,11 @@ async function obrSync(force){
     var c=S.list[k];if(!c.tok)continue;
     var sig=JSON.stringify([c.hp,c.max,c.thp||0,c.ac,c.conds,c.side,c.tok]);
     if(!force&&SIG[c.id]===sig)continue;
-    try{await obrPush(c);SIG[c.id]=sig;obrStatus(c,"Synced at "+new Date().toLocaleTimeString())}
+    try{await obrPush(c,force);SIG[c.id]=sig;obrStatus(c,"Synced at "+new Date().toLocaleTimeString())}
     catch(e){obrStatus(c,"Sync failed: "+(e&&e.message||e))}
   }
 }
-function lblPos(it,dpi){
-  var g=it.grid||{dpi:dpi,offset:{x:0,y:0}},k=dpi/(g.dpi||dpi),im=it.image||{width:dpi,height:dpi};
-  var w=im.width*k*it.scale.x,h=im.height*k*it.scale.y,ox=g.offset.x*k*it.scale.x,oy=g.offset.y*k*it.scale.y;
-  return {x:it.position.x+(w/2-ox),y:it.position.y+(h-oy)+6};
-}
-async function obrPush(c){
+async function obrPush(c,force){
   var it=(await OB.scene.items.getItems([c.tok]))[0];
   if(!it)throw new Error("that token isn\u2019t in this scene");
   await OB.scene.items.updateItems([it],function(arr){
@@ -591,18 +587,25 @@ async function obrPush(c){
   });
   var url=(it.image&&it.image.url)||"";
   if(url&&url!==c.tokImg){c.tokImg=url;c.tokName=it.name||c.tokName;render()}
-  var text=c.conds.join(" \u00b7 ");
-  var found=await OB.scene.items.getItems(function(i){var m=i.metadata[KEY_LBL];return !!m&&m.tok===it.id});
-  if(!text){if(found.length)await OB.scene.items.deleteItems(found.map(function(i){return i.id}));return}
-  var pos=lblPos(it,await OB.scene.grid.getDpi());
-  if(found.length){
-    await OB.scene.items.updateItems(found,function(arr){arr.forEach(function(d){d.text.plainText=text;d.position=pos})});
-  }else{
-    var lbl=OBRSDK.buildLabel().plainText(text).position(pos).attachedTo(it.id).layer("ATTACHMENT").locked(true)
-      .disableAttachmentBehavior(["ROTATION","SCALE"]).fontSize(14).fillColor("#ffffff").padding(6)
-      .backgroundColor("#7a1f1f").backgroundOpacity(0.92).cornerRadius(8).metadata((function(){var m={};m[KEY_LBL]={tok:it.id};return m})()).build();
-    await OB.scene.items.addItems([lbl]);
+  var csig=JSON.stringify([c.conds,it.id]);
+  if(!force&&CSIG[c.id]===csig)return;
+  var old=await OB.scene.items.getItems(function(i){var m=i.metadata[KEY_LBL];return !!m&&m.tok===it.id});
+  if(old.length)await OB.scene.items.deleteItems(old.map(function(i){return i.id}));
+  if(c.conds.length){
+    var dpi=await OB.scene.grid.getDpi();
+    var g=it.grid||{dpi:dpi,offset:{x:0,y:0}},k=dpi/(g.dpi||dpi),im=it.image||{width:dpi,height:dpi};
+    var h=im.height*k*it.scale.y,left=it.position.x-g.offset.x*k*it.scale.x,top=it.position.y-g.offset.y*k*it.scale.y;
+    var b=Math.min(dpi*0.9,Math.max(dpi*0.28,h/4)),gap=b*0.1;
+    var icons=c.conds.map(function(name,i){
+      var col=Math.floor(i/4),row=i%4,meta={};meta[KEY_LBL]={tok:it.id,cond:name};
+      return OBRSDK.buildText().plainText(COND_ICON[name]||"\u2753").width(b).height(b).fontSize(b*0.62)
+        .textAlign("CENTER").textAlignVertical("MIDDLE").position({x:left-gap-(col+1)*b,y:top+row*b})
+        .attachedTo(it.id).layer("ATTACHMENT").locked(true).disableHit(true).disableAttachmentBehavior(["ROTATION","SCALE"])
+        .name(name).metadata(meta).build();
+    });
+    await OB.scene.items.addItems(icons);
   }
+  CSIG[c.id]=csig;
 }
 function obrHtml(c){
   var st=ST[c.id]||"";
