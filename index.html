@@ -598,7 +598,7 @@ async function obrPush(c,force){
     var b=Math.min(dpi*0.9,Math.max(dpi*0.28,h/4)),gap=b*0.1;
     var icons=c.conds.map(function(name,i){
       var col=Math.floor(i/4),row=i%4,meta={};meta[KEY_LBL]={tok:it.id,cond:name};
-      return OBRSDK.buildText().plainText(COND_ICON[name]||"\u2753").width(b).height(b).fontSize(b*0.62)
+      return OBRSDK.buildText().textType("PLAIN").plainText(COND_ICON[name]||"\u2753").width(b).height(b).fontSize(b*0.62)
         .textAlign("CENTER").textAlignVertical("MIDDLE").position({x:left-gap-(col+1)*b,y:top+row*b})
         .attachedTo(it.id).layer("ATTACHMENT").locked(true).disableHit(true).disableAttachmentBehavior(["ROTATION","SCALE"])
         .name(name).metadata(meta).build();
