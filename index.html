@@ -532,7 +532,7 @@ function tickTimers(){
 }
 setInterval(tickTimers,1000);
 applyTp();
-var COND_ICON={Blinded:"🙈",Charmed:"💘",Deafened:"🔇",Frightened:"😱",Grappled:"✊",Incapacitated:"🚫",Invisible:"👻",Paralyzed:"⚡",Petrified:"🗿",Poisoned:"🤢",Prone:"🧎",Restrained:"⛓️",Stunned:"💫",Unconscious:"💤",Concentrating:"🎯",Raging:"😡",Wildshape:"🐺"};
+var ICON_BASE=new URL(".",location.href).href;
 var OB=null,OBOK=false,KEY_SB="com.owlbear-rodeo-bubbles-extension/metadata",KEY_LBL="com.thebleedingear.dmledger/label",SIG={},CSIG={},ST={};
 function obrOk(){return OBOK}
 function obrNum(v){return Math.max(0,Math.round(+v)||0)}
@@ -598,8 +598,8 @@ async function obrPush(c,force){
     var b=Math.min(dpi*0.9,Math.max(dpi*0.28,h/4)),gap=b*0.1;
     var icons=c.conds.map(function(name,i){
       var col=Math.floor(i/4),row=i%4,meta={};meta[KEY_LBL]={tok:it.id,cond:name};
-      return OBRSDK.buildText().textType("PLAIN").plainText(COND_ICON[name]||"\u2753").width(b).height(b).fontSize(b*0.62)
-        .textAlign("CENTER").textAlignVertical("MIDDLE").position({x:left-gap-(col+1)*b,y:top+row*b})
+      return OBRSDK.buildImage({width:256,height:256,url:ICON_BASE+"cond-"+name+".png",mime:"image/png"},{dpi:256,offset:{x:0,y:0}})
+        .scale({x:b/dpi,y:b/dpi}).position({x:left-gap-(col+1)*b,y:top+row*b})
         .attachedTo(it.id).layer("ATTACHMENT").locked(true).disableHit(true).disableAttachmentBehavior(["ROTATION","SCALE"])
         .name(name).metadata(meta).build();
     });
