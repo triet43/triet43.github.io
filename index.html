@@ -597,9 +597,9 @@ async function obrPush(c,force){
     var h=im.height*k*it.scale.y,left=it.position.x-g.offset.x*k*it.scale.x,top=it.position.y-g.offset.y*k*it.scale.y;
     var b=Math.min(dpi*0.9,Math.max(dpi*0.28,h/4)),gap=b*0.1;
     var icons=c.conds.map(function(name,i){
-      var col=Math.floor(i/4),row=i%4,meta={};meta[KEY_LBL]={tok:it.id,cond:name};
+      var col=i<3?0:1+Math.floor((i-3)/4),row=i<3?i:(i-3)%4,meta={};meta[KEY_LBL]={tok:it.id,cond:name};
       return OBRSDK.buildImage({width:256,height:256,url:ICON_BASE+"cond-"+name+".png",mime:"image/png"},{dpi:256,offset:{x:0,y:0}})
-        .scale({x:b/dpi,y:b/dpi}).position({x:left-gap-(col+1)*b,y:top+row*b})
+        .scale({x:b/dpi,y:b/dpi}).position({x:col?left-gap-col*b:left,y:top+row*b})
         .attachedTo(it.id).layer("ATTACHMENT").locked(true).disableHit(true).disableAttachmentBehavior(["ROTATION","SCALE"])
         .name(name).metadata(meta).build();
     });
