@@ -1,14 +1,14 @@
 {
   "name": "The Bleeding Ear: DM Ledger",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "manifest_version": 1,
   "description": "A DM ledger that links character cards to tokens and pushes HP, AC and conditions to them.",
   "author": "The Bleeding Ear",
-  "icon": "/icon.svg",
+  "icon": "https://triet43.github.io/TBE-DM-Ledger/icon.svg",
   "action": {
     "title": "DM Ledger",
-    "icon": "/icon.svg",
-    "popover": "/index.html",
+    "icon": "https://triet43.github.io/TBE-DM-Ledger/icon.svg",
+    "popover": "https://triet43.github.io/TBE-DM-Ledger/index.html",
     "width": 560,
     "height": 820
   }
